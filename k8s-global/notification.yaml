@@ -71,9 +71,9 @@ spec:
             allowPrivilegeEscalation: false
             capabilities:
               drop: ["ALL"]
-          volumes:
-            - name: notification-data
-              emptyDir: {}
+      volumes:
+        - name: notification-data
+          emptyDir: {}
 
 ---
 apiVersion: v1
