@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ticketmei
+  namespace: argocd
+spec:
+  project: grupo06
+  source:
+    repoURL: https://github.com/Ncpdart/TicketMEI-SD.git
+    targetRevision: main
+    path: k8s-global
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: grupo06
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

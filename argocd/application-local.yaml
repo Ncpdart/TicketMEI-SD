@@ -9,7 +9,7 @@ spec:
   source:
     repoURL: https://github.com/Ncpdart/TicketMEI-SD.git
     targetRevision: main
-    path: k8s
+    path: k8s-local
   destination:
     server: https://kubernetes.default.svc
     namespace: default
