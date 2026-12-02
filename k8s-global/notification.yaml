@@ -3,7 +3,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: notification-data-pvc
   annotations:
-    argocd.argoproj.io/sync-options: Prune=false
+    argocd.argoproj.io/sync-options: Prune=true
 spec:
   storageClassName: nfs-csi
   accessModes:
