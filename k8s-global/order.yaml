@@ -92,7 +92,7 @@ spec:
               cpu: "50m"
             limits:
               memory: "128Mi"
-              cpu: "500m"
+              cpu: "300m"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
