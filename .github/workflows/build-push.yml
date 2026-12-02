@@ -86,8 +86,10 @@ jobs:
         run: |
           owner="${GITHUB_REPOSITORY_OWNER,,}"
           for s in $(jq -r '.[]' <<< '${{ needs.detect.outputs.services }}'); do
-            file="k8s/${s#api-}.yaml"
-            sed -i -E "s#^( *image: ).*#\1ghcr.io/${owner}/ticketmei-${s}:${{ github.sha }}#" "$file"
+            for dir in k8s-local k8s-global; do
+              file="$dir/${s#api-}.yaml"
+              [ -f "$file" ] && sed -i -E "s#^( *image: ).*#\1ghcr.io/${owner}/ticketmei-${s}:${{ github.sha }}#" "$file"
+            done
           done
 
       - name: Commit and push
