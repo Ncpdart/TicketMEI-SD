@@ -83,22 +83,21 @@ jobs:
         with:
           ref: main
 
-      - name: Update image tags in Kubernetes manifests
+      - name: Update manifests
+        if: needs.detect.outputs.services != '[]'
         run: |
           owner="${GITHUB_REPOSITORY_OWNER,,}"
           for s in $(jq -r '.[]' <<< '${{ needs.detect.outputs.services }}'); do
-            for dir in k8s-local k8s-global; do
-              file="$dir/${s#api-}.yaml"
-              [ -f "$file" ] && sed -i -E "s#^( *image: ).*#\1ghcr.io/${owner}/ticketmei-${s}:${{ github.sha }}#" "$file"
-            done
+            file="k8s-local/${s#api-}.yaml"
+            if [ -f "$file" ]; then
+              sed -i -E "s#^( *image: ).*#\1ghcr.io/${owner}/ticketmei-${s}:${GITHUB_SHA}#" "$file"
+            fi
           done
 
-      - name: Commit and push
+      - name: Commit and push manifests
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add k8s-local k8s-global
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "chore: update image tags to ${GITHUB_SHA::7}"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add k8s-local
+          git diff --cached --quiet || git commit -m "chore: update local Kubernetes image tags"
+          git push
