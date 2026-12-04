@@ -29,7 +29,7 @@ spec:
     spec:
       containers:
         - name: payment
-          image: ghcr.io/ncpdart/ticketmei-payment:bcbd2fd3fb8d1843bf157598cef30d47294c2c47
+          image: ghcr.io/ncpdart/ticketmei-payment:d4def9fc731eef87e00c0f53b0c2239680199810
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8004

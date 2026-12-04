@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: inventory
-          image: ghcr.io/ncpdart/ticketmei-inventory:latest
+          image: ghcr.io/ncpdart/ticketmei-inventory:d4def9fc731eef87e00c0f53b0c2239680199810
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8005

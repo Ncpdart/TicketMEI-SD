@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: catalog
-          image: ghcr.io/ncpdart/ticketmei-catalog:e9f3b7e9485769fb7085c8e8bfacf03e24d616df
+          image: ghcr.io/ncpdart/ticketmei-catalog:d4def9fc731eef87e00c0f53b0c2239680199810
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8001

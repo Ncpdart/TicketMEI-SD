@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: api-gateway
-          image: ghcr.io/ncpdart/ticketmei-api-gateway:4c133a9dba260e29345a04b45e9e55767661655b
+          image: ghcr.io/ncpdart/ticketmei-api-gateway:d4def9fc731eef87e00c0f53b0c2239680199810
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
