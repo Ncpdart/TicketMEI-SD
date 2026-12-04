@@ -29,7 +29,7 @@ spec:
     spec:
       containers:
         - name: order
-          image: ghcr.io/ncpdart/ticketmei-order:df4fd6533f5489290358d5f6e8362ce98efd8cc7
+          image: ghcr.io/ncpdart/ticketmei-order:1c115acbc8e69b549758076a1620a2b22c16bd9c
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8002
