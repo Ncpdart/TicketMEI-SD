@@ -14,13 +14,17 @@ scrape_configs:
     static_configs:
       - targets: ['order:8002']
 
+  - job_name: 'notification'
+    static_configs:
+      - targets: ['notification:8003']
+
   - job_name: "payment"
     static_configs:
       - targets: ["payment:8004"]
 
-  - job_name: 'notification'
+  - job_name: 'inventory'
     static_configs:
-      - targets: ['notification:8003']
+      - targets: ['inventory:8005']
 
   - job_name: 'rabbitmq'
     metrics_path: /metrics/per-object

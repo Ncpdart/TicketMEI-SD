@@ -12,14 +12,7 @@ Projeto desenvolvido no âmbito da unidade curricular de Sistemas Distribuídos 
 
 ## Arquitetura
 
-Todo o tráfego dos clientes passa pelo API Gateway, que encaminha os pedidos para o Catalog (consulta de eventos) e para o Order (compra de bilhetes). O Order envia uma mensagem para o RabbitMQ e o Notification consome-a para simular o envio do email de confirmação.
-
-O API Gateway usa o Redis para o rate limiter, e o Prometheus e o Grafana recolhem e mostram as métricas dos serviços.
-
-```
-Cliente -> API Gateway -> Catalog
-                       -> Order -> RabbitMQ -> Notification
-```
+![Project Architecture](docs/architecture.png)
 
 ## Requisitos
 

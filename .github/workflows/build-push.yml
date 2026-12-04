@@ -5,11 +5,12 @@ on:
   push:
     branches: [main]
     paths:
-      - 'api-gateway/**'
-      - 'catalog/**'
-      - 'order/**'
-      - 'notification/**'
-      - 'payment/**'
+      - "api-gateway/**"
+      - "catalog/**"
+      - "order/**"
+      - "notification/**"
+      - "payment/**"
+      - "inventory/**"
   workflow_dispatch:
 
 jobs:
@@ -25,7 +26,7 @@ jobs:
       - name: Detect changed services
         id: changes
         run: |
-          all="api-gateway catalog order notification payment"
+          all="api-gateway catalog order notification payment inventory"
           before="${{ github.event.before }}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "$before" ] || [ "$before" = "0000000000000000000000000000000000000000" ]; then
             changed="$all"
@@ -82,7 +83,7 @@ jobs:
         with:
           ref: main
 
-      - name: Update image tags in k8s/
+      - name: Update image tags in Kubernetes manifests
         run: |
           owner="${GITHUB_REPOSITORY_OWNER,,}"
           for s in $(jq -r '.[]' <<< '${{ needs.detect.outputs.services }}'); do
@@ -96,7 +97,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add k8s
+          git add k8s-local k8s-global
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "chore: update image tags to ${GITHUB_SHA::7}"
           git pull --rebase origin main

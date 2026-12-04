@@ -39,15 +39,6 @@ services:
       payment:
         condition: service_started
 
-  payment:
-    build: ./payment
-    ports:
-      - "8004:8004"
-    environment:
-      PORT: 8004
-    volumes:
-      - payment_data:/app/database
-
   notification:
     build: ./notification
     ports:
@@ -59,6 +50,27 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+
+  payment:
+    build: ./payment
+    ports:
+      - "8004:8004"
+    environment:
+      PORT: 8004
+    volumes:
+      - payment_data:/app/database
+
+  inventory:
+    build: ./inventory
+    ports:
+      - "8005:8005"
+    environment:
+      PORT: 8005
+      CATALOG_URL: http://catalog:8001
+    volumes:
+      - ./inventory/database:/app/database
+    depends_on:
+      - catalog
 
   rabbitmq:
     image: rabbitmq:3-management
@@ -94,6 +106,7 @@ services:
       - order
       - notification
       - payment
+      - inventory
 
   grafana:
     image: grafana/grafana:latest
