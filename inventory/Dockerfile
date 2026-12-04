@@ -18,3 +18,5 @@ COPY . .
 EXPOSE 8005
 
 CMD ["npm", "start"]
+
+# Trigger inventory image build
