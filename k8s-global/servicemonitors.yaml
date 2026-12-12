@@ -13,6 +13,7 @@ spec:
     - port: metrics
       path: /metrics
       interval: 10s
+
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
@@ -73,6 +74,22 @@ spec:
   selector:
     matchLabels:
       app: notification
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 10s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: inventory-monitor
+  namespace: grupo06
+  labels:
+    release: kube-prometheus-stack-prometheus
+spec:
+  selector:
+    matchLabels:
+      app: inventory
   endpoints:
     - port: metrics
       path: /metrics

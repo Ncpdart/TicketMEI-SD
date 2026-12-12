@@ -73,7 +73,8 @@ spec:
               drop: ["ALL"]
       volumes:
         - name: notification-data
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: app-shared-storage
 
 ---
 apiVersion: v1
