@@ -20,12 +20,12 @@ spec:
         app: inventory
     spec:
       securityContext:
-          runAsNonRoot: true
-          runAsUser: 1000
-          runAsGroup: 1000
-          fsGroup: 1000
-          seccompProfile:
-            type: RuntimeDefault
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: inventory
           image: ghcr.io/ncpdart/ticketmei-inventory:d4def9fc731eef87e00c0f53b0c2239680199810
@@ -60,7 +60,7 @@ spec:
             limits:
               memory: "128Mi"
               cpu: "150m"
-            securityContext:
+          securityContext:
             allowPrivilegeEscalation: false
             capabilities:
               drop: ["ALL"]
@@ -73,7 +73,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: iventory
+  name: inventory
   labels:
     app: inventory
 spec:
