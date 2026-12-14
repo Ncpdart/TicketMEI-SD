@@ -41,6 +41,8 @@ spec:
               value: "amqp://rabbitmq"
             - name: PAYMENT_URL
               value: "http://payment:8004"
+            - name: INVENTORY_URL
+              value: "http://inventory:8005"
             - name: PAYMENT_TIMEOUT
               value: "5000"
             - name: CIRCUIT_FAILURE_THRESHOLD
