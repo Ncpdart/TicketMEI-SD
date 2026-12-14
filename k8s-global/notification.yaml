@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: notification
-          image: ghcr.io/ncpdart/ticketmei-notification:fc34f295090cdd97eb96d0eb80eb4c7b0d86bfcf
+          image: ghcr.io/ncpdart/ticketmei-notification:f0862df98dd66780195737fc13a968ddc94a427f
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8003
