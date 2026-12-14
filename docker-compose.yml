@@ -29,6 +29,7 @@ services:
       PAYMENT_URL: http://payment:8004
       PAYMENT_TIMEOUT: "5000"
       CIRCUIT_FAILURE_THRESHOLD: "5"
+      INVENTORY_URL: http://inventory:8005
     volumes:
       - ./order/database:/app/database
     depends_on:
@@ -37,6 +38,8 @@ services:
       rabbitmq:
         condition: service_healthy
       payment:
+        condition: service_started
+      inventory:
         condition: service_started
 
   notification:

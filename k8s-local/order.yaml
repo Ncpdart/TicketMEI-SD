@@ -29,7 +29,7 @@ spec:
     spec:
       containers:
         - name: order
-          image: ghcr.io/ncpdart/ticketmei-order:d4def9fc731eef87e00c0f53b0c2239680199810
+          image: ghcr.io/ncpdart/ticketmei-order:f0862df98dd66780195737fc13a968ddc94a427f
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8002
@@ -41,6 +41,8 @@ spec:
               value: "amqp://rabbitmq"
             - name: PAYMENT_URL
               value: "http://payment:8004"
+            - name: INVENTORY_URL
+              value: "http://inventory:8005"
             - name: PAYMENT_TIMEOUT
               value: "5000"
             - name: CIRCUIT_FAILURE_THRESHOLD

@@ -9,12 +9,19 @@ const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 8002;
 const CATALOG_URL = process.env.CATALOG_URL || "http://localhost:8001";
-const RABBITMQ_URL = process.env.RABBITMQ_URL || "amqp://localhost";
+// Global cluster gives host, vhost and credentials in separate variables
+const RABBITMQ_URL =
+  process.env.RABBITMQ_URL ||
+  (process.env.RABBITMQ_HOST
+    ? `amqp://${encodeURIComponent(process.env.RABBITMQ_USER)}:${encodeURIComponent(process.env.RABBITMQ_PASSWORD)}@${process.env.RABBITMQ_HOST}/${encodeURIComponent(process.env.RABBITMQ_VHOST || "/")}`
+    : "amqp://localhost");
 const EXCHANGE_NAME = "orders.exchange";
 const QUEUE_NAME = "order_created";
 const ROUTING_KEY = "OrderCreated";
 const PAYMENT_URL = process.env.PAYMENT_URL || "http://localhost:8004";
 const PAYMENT_TIMEOUT = Number(process.env.PAYMENT_TIMEOUT || 5000);
+const INVENTORY_URL = process.env.INVENTORY_URL || "http://localhost:8005";
+const INVENTORY_TIMEOUT = Number(process.env.INVENTORY_TIMEOUT || 5000);
 
 // Middleware
 app.use(express.json());
@@ -70,6 +77,28 @@ const paymentClientRequests = new client.Counter({
   name: "payment_client_requests_total",
   help: "Total number of requests sent to the Payment service",
   labelNames: ["status"],
+});
+
+// Saga metrics
+const sagaInitiated = new client.Counter({
+  name: "saga_transactions_initiated_total",
+  help: "Total number of checkout sagas started",
+});
+
+const sagaSuccess = new client.Counter({
+  name: "saga_transactions_success_total",
+  help: "Total number of sagas completed successfully",
+});
+
+const sagaAborted = new client.Counter({
+  name: "saga_transactions_aborted_total",
+  help: "Total number of sagas aborted",
+});
+
+const sagaCompensations = new client.Counter({
+  name: "saga_compensations_executed_total",
+  help: "Total number of compensation actions executed",
+  labelNames: ["outcome"],
 });
 
 //Initialize the circuit breaker state to closed (0)
@@ -204,6 +233,33 @@ async function processPayment(order) {
   }
 }
 
+// Saga step 1: reserve the tickets in Inventory
+async function reserveInventory(eventId, quantity) {
+  await axios.post(
+    `${INVENTORY_URL}/inventory/reserve`,
+    { event_id: String(eventId), quantity },
+    { timeout: INVENTORY_TIMEOUT },
+  );
+}
+
+// Saga compensation: give the reserved tickets back
+async function releaseInventory(eventId, quantity) {
+  try {
+    await axios.post(
+      `${INVENTORY_URL}/inventory/release`,
+      { event_id: String(eventId), quantity },
+      { timeout: INVENTORY_TIMEOUT },
+    );
+    sagaCompensations.inc({ outcome: "success" });
+  } catch (error) {
+    sagaCompensations.inc({ outcome: "failed" });
+    console.error(
+      `Failed to release ${quantity} ticket(s) of event ${eventId}:`,
+      error.message,
+    );
+  }
+}
+
 // RabbitMQ connection
 let rabbitChannel = null;
 
@@ -301,12 +357,47 @@ app.post("/orders", async (req, res) => {
       .prepare("SELECT * FROM orders WHERE id = ?")
       .get(result.lastInsertRowid);
 
-    // Publish OrderCreated message to RabbitMQ
+    sagaInitiated.inc();
 
-    // Process payment
+    // Saga step 1: reserve stock
+    try {
+      await reserveInventory(event_id, quantity);
+    } catch (error) {
+      db.prepare("UPDATE orders SET status = 'FAILED' WHERE id = ?").run(
+        order.id,
+      );
+
+      ordersInitiated.inc({ status: "FAILED" });
+      sagaAborted.inc();
+
+      const status = error.response && error.response.status;
+
+      if (status === 409) {
+        return res.status(409).json({
+          error: "Insufficient tickets available",
+        });
+      }
+
+      if (status === 404) {
+        return res.status(404).json({
+          error: "Event stock not found",
+        });
+      }
+
+      console.error(`Inventory reserve failed for order ${order.id}:`, error.message);
+
+      return res.status(502).json({
+        error: "Inventory service unavailable",
+      });
+    }
+
+    // Saga step 2: process payment
     try {
       await processPayment(order);
     } catch (error) {
+      // Payment failed: compensate the reservation
+      await releaseInventory(event_id, quantity);
+
       db.prepare(
         `
     UPDATE orders
@@ -316,6 +407,7 @@ app.post("/orders", async (req, res) => {
       ).run(order.id);
 
       ordersInitiated.inc({ status: "FAILED" });
+      sagaAborted.inc();
 
       if (error.code === "CIRCUIT_OPEN") {
         return res.status(503).json({
@@ -342,6 +434,7 @@ app.post("/orders", async (req, res) => {
       .get(order.id);
 
     ordersInitiated.inc({ status: "CONFIRMED" });
+    sagaSuccess.inc();
 
     // Publish OrderCreated to RabbitMQ
     if (!rabbitChannel) {

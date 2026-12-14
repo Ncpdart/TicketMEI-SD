@@ -6,7 +6,12 @@ const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 8003;
-const RABBITMQ_URL = process.env.RABBITMQ_URL || "amqp://localhost";
+// Global cluster gives host, vhost and credentials in separate variables
+const RABBITMQ_URL =
+  process.env.RABBITMQ_URL ||
+  (process.env.RABBITMQ_HOST
+    ? `amqp://${encodeURIComponent(process.env.RABBITMQ_USER)}:${encodeURIComponent(process.env.RABBITMQ_PASSWORD)}@${process.env.RABBITMQ_HOST}/${encodeURIComponent(process.env.RABBITMQ_VHOST || "/")}`
+    : "amqp://localhost");
 const EXCHANGE_NAME = "orders.exchange";
 const QUEUE_NAME = "order_created";
 const ROUTING_KEY = "OrderCreated";
