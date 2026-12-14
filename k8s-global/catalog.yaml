@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: catalog
-          image: ghcr.io/ncpdart/ticketmei-catalog:e9f3b7e9485769fb7085c8e8bfacf03e24d616df
+          image: ghcr.io/ncpdart/ticketmei-catalog:aadf5dbff08c8f75d71775e9cb24a156236a84af
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8001
