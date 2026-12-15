@@ -35,7 +35,7 @@ spec:
               name: http
           env:
             - name: RABBITMQ_HOST
-              value: "rabbitmq.rabbitmq-system.svc.cluster.local"
+              value: "rabbitmq.rabbitmq-system.svc.cluster.local."
             - name: RABBITMQ_VHOST
               value: "/grupo06"
             - name: RABBITMQ_USER
