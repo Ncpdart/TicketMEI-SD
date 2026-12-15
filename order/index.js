@@ -101,6 +101,14 @@ const sagaCompensations = new client.Counter({
   labelNames: ["outcome"],
 });
 
+// Duration of each saga, by result
+const sagaDuration = new client.Histogram({
+  name: "saga_duration_seconds",
+  help: "Duration of checkout sagas in seconds, by result",
+  labelNames: ["result"],
+  buckets: [0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30],
+});
+
 //Initialize the circuit breaker state to closed (0)
 circuitBreakerState.set(0);
 
@@ -358,6 +366,7 @@ app.post("/orders", async (req, res) => {
       .get(result.lastInsertRowid);
 
     sagaInitiated.inc();
+    const sagaTimer = sagaDuration.startTimer();
 
     // Saga step 1: reserve stock
     try {
@@ -369,6 +378,7 @@ app.post("/orders", async (req, res) => {
 
       ordersInitiated.inc({ status: "FAILED" });
       sagaAborted.inc();
+      sagaTimer({ result: "rejected" });
 
       const status = error.response && error.response.status;
 
@@ -408,6 +418,7 @@ app.post("/orders", async (req, res) => {
 
       ordersInitiated.inc({ status: "FAILED" });
       sagaAborted.inc();
+      sagaTimer({ result: "compensated" });
 
       if (error.code === "CIRCUIT_OPEN") {
         return res.status(503).json({
@@ -435,6 +446,7 @@ app.post("/orders", async (req, res) => {
 
     ordersInitiated.inc({ status: "CONFIRMED" });
     sagaSuccess.inc();
+    sagaTimer({ result: "success" });
 
     // Publish OrderCreated to RabbitMQ
     if (!rabbitChannel) {
