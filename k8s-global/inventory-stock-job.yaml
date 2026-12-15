@@ -1,0 +1,55 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: inventory-seed-stock
+  labels:
+    app: inventory-seed
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 4
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app: inventory-seed
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 100
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: seed
+          image: curlimages/curl:8.10.1
+          command: ["sh", "-c"]
+          args:
+            - |
+              for ev in evt-101 evt-102 evt-103 evt-104 evt-105; do
+                n=0
+                while :; do
+                  code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+                    -H 'Content-Type: application/json' -d "{\"event_id\":\"$ev\"}" \
+                    http://inventory:8005/inventory/stock)
+                  case "$code" in
+                    201|409|404) echo "$ev: $code"; break ;;
+                  esac
+                  n=$((n+1))
+                  [ "$n" -ge 10 ] && { echo "$ev: failed ($code)"; exit 1; }
+                  sleep 3
+                done
+              done
+          resources:
+            requests:
+              memory: "16Mi"
+              cpu: "10m"
+            limits:
+              memory: "32Mi"
+              cpu: "50m"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
