@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: payment
-          image: ghcr.io/ncpdart/ticketmei-payment:bcbd2fd3fb8d1843bf157598cef30d47294c2c47
+          image: ghcr.io/ncpdart/ticketmei-payment:50eed80fe08246c1f4510d02d2b7d57c0be827ac
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8004

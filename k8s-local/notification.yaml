@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: notification
-          image: ghcr.io/ncpdart/ticketmei-notification:f0862df98dd66780195737fc13a968ddc94a427f
+          image: ghcr.io/ncpdart/ticketmei-notification:50eed80fe08246c1f4510d02d2b7d57c0be827ac
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8003

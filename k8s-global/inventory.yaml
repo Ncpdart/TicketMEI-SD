@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: inventory
-          image: ghcr.io/ncpdart/ticketmei-inventory:d4def9fc731eef87e00c0f53b0c2239680199810
+          image: ghcr.io/ncpdart/ticketmei-inventory:50eed80fe08246c1f4510d02d2b7d57c0be827ac
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8005
